@@ -1,41 +1,45 @@
 name: Build Windows EXE for S2
 
 on:
-push:
-tags:
-  - 'v*'
+  push:
+    tags:
+      - 's2-v*'
+  workflow_dispatch:
 
 permissions:
-contents: write
+  contents: write
 
 jobs:
-build-windows-exe:
-runs-on: windows-latest
-steps:
-  - name: Checkout repository
-    uses: actions/checkout@v4
+  build-windows-exe:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
 
-  - name: Setup pnpm
-    uses: pnpm/action-setup@v4
-    with:
-      version: 10
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 12
 
-  - name: Setup Node.js
-    uses: actions/setup-node@v4
-    with:
-      node-version: 22
-      cache: 'pnpm'
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: 'pnpm'
 
-  - name: Install dependencies and build workspace
-    run: |
-      pnpm install --frozen-lockfile
-      pnpm build
-      pnpm --filter @thermal-label/s2-print build
+      - name: Install dependencies and build workspace
+        run: |
+          pnpm install --no-frozen-lockfile
+          pnpm --filter @thermal-label/marklife-core build
+          pnpm --filter @thermal-label/marklife-node build
+          pnpm --filter @thermal-label/s2-print build
 
-  - name: Package Windows executable
-    run: pnpm --filter @thermal-label/s2-print package:win
+      - name: Bundle and package Windows executable
+        run: |
+          pnpm --filter @thermal-label/s2-print exec esbuild src/index.ts --bundle --platform=node --format=cjs --outfile=dist/bundle.cjs
+          pnpm --filter @thermal-label/s2-print exec pkg dist/bundle.cjs --target node22-win-x64 --output dist/marklife-s2.exe
 
-  - name: Upload EXE to GitHub Release
-    uses: softprops/action-gh-release@v2
-    with:
-      files: apps/s2-print/dist/marklife-s2.exe
+      - name: Upload EXE to GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: apps/s2-print/dist/marklife-s2.exe
