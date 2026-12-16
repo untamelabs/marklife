@@ -36,8 +36,9 @@ jobs:
 
       - name: Bundle and package Windows executable
         run: |
-          pnpm --filter @thermal-label/s2-print exec esbuild src/index.ts --bundle --platform=node --format=cjs --outfile=dist/bundle.cjs
-          pnpm --filter @thermal-label/s2-print exec pkg dist/bundle.cjs --target node22-win-x64 --output dist/marklife-s2.exe
+          pnpm add -D -w esbuild @yao-pkg/pkg
+          pnpm exec esbuild apps/s2-print/src/index.ts --bundle --platform=node --format=cjs --outfile=apps/s2-print/dist/bundle.cjs
+          pnpm exec pkg apps/s2-print/dist/bundle.cjs --target node22-win-x64 --output apps/s2-print/dist/marklife-s2.exe
 
       - name: Upload EXE artifact
         uses: actions/upload-artifact@v4
