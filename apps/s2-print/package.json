@@ -1,0 +1,19 @@
+{
+  "name": "@thermal-label/s2-print",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "main": "dist/index.js",
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "start": "node dist/index.js",
+    "package:win": "npx @yao-pkg/pkg dist/index.js --target node22-win-x64 --output dist/marklife-s2.exe"
+  },
+  "dependencies": {
+    "@thermal-label/marklife-node": "workspace:*"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "typescript": "^5.7.0"
+  }
+}

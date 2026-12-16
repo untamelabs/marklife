@@ -1,0 +1,41 @@
+name: Build Windows EXE for S2
+
+on:
+push:
+tags:
+  - 'v*'
+
+permissions:
+contents: write
+
+jobs:
+build-windows-exe:
+runs-on: windows-latest
+steps:
+  - name: Checkout repository
+    uses: actions/checkout@v4
+
+  - name: Setup pnpm
+    uses: pnpm/action-setup@v4
+    with:
+      version: 10
+
+  - name: Setup Node.js
+    uses: actions/setup-node@v4
+    with:
+      node-version: 22
+      cache: 'pnpm'
+
+  - name: Install dependencies and build workspace
+    run: |
+      pnpm install --frozen-lockfile
+      pnpm build
+      pnpm --filter @thermal-label/s2-print build
+
+  - name: Package Windows executable
+    run: pnpm --filter @thermal-label/s2-print package:win
+
+  - name: Upload EXE to GitHub Release
+    uses: softprops/action-gh-release@v2
+    with:
+      files: apps/s2-print/dist/marklife-s2.exe
