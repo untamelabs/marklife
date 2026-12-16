@@ -19,7 +19,7 @@ jobs:
       - name: Setup pnpm
         uses: pnpm/action-setup@v4
         with:
-          version: 12
+          version: 10
 
       - name: Setup Node.js
         uses: actions/setup-node@v4
@@ -39,7 +39,14 @@ jobs:
           pnpm --filter @thermal-label/s2-print exec esbuild src/index.ts --bundle --platform=node --format=cjs --outfile=dist/bundle.cjs
           pnpm --filter @thermal-label/s2-print exec pkg dist/bundle.cjs --target node22-win-x64 --output dist/marklife-s2.exe
 
+      - name: Upload EXE artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: marklife-s2-win-x64
+          path: apps/s2-print/dist/marklife-s2.exe
+
       - name: Upload EXE to GitHub Release
+        if: startsWith(github.ref, 'refs/tags/s2-v')
         uses: softprops/action-gh-release@v2
         with:
           files: apps/s2-print/dist/marklife-s2.exe
