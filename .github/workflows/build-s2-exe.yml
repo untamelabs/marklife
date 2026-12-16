@@ -37,7 +37,7 @@ jobs:
       - name: Bundle and package Windows executable
         run: |
           pnpm add -D -w esbuild @yao-pkg/pkg
-          pnpm exec esbuild apps/s2-print/src/index.ts --bundle --platform=node --format=cjs --external:usb --outfile=apps/s2-print/dist/bundle.cjs
+          pnpm exec esbuild apps/s2-print/src/index.ts --bundle --platform=node --format=cjs --external:usb --external:serialport --outfile=apps/s2-print/dist/bundle.cjs
           pnpm exec pkg apps/s2-print/dist/bundle.cjs --target node22-win-x64 --output apps/s2-print/dist/marklife-s2.exe
 
       - name: Upload EXE artifact
